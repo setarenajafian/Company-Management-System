@@ -1,0 +1,21 @@
+@page
+@model CompanyDB.Web.Pages.Employees.CreateModel
+@{
+    ViewData["Title"] = "کارمند جدید";
+}
+
+<h1 class="mb-4">کارمند جدید</h1>
+<form method="post">
+    <partial name="_EmployeeForm" for="Input" />
+    <div class="mb-3">
+        <label asp-for="Salary" class="form-label">حقوق</label>
+        <input asp-for="Salary" class="form-control" type="number" min="1" step="1" />
+        <span asp-validation-for="Salary" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">ثبت کارمند</button>
+    <a asp-page="Index" class="btn btn-outline-secondary">بازگشت</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
