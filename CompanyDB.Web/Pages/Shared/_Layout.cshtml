@@ -9,67 +9,131 @@
     <link rel="stylesheet" href="~/CompanyDB.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom mb-4">
-            <div class="container">
-                <a class="navbar-brand" href="/">سامانه شرکت</a>
-                @if (User.Identity?.IsAuthenticated == true)
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var displayName = User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value;
+        <div class="app-layout">
+            <header class="app-topbar">
+                <button class="btn btn-light sidebar-toggle d-lg-none" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#appSidebar" aria-controls="appSidebar" aria-expanded="false" aria-label="باز و بسته کردن منو">
+                    <span aria-hidden="true">☰</span>
+                </button>
+                <a class="brand-lockup" href="/">
+                    <span class="brand-mark" aria-hidden="true">ش</span>
+                    <span class="brand-copy">
+                        <strong>سامانه شرکت</strong>
+                        <small>مدیریت یکپارچه</small>
+                    </span>
+                </a>
+                <div class="topbar-page">
+                    <span>فضای کاری</span>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <div class="topbar-account">
+                    <span class="account-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(displayName) ? "ک" : displayName[..1])</span>
+                    <span class="account-copy">
+                        <strong>@(displayName ?? "کاربر")</strong>
+                        <small>حساب کاربری</small>
+                    </span>
+                    <form asp-page="/Account/Logout" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">خروج</button>
+                    </form>
+                </div>
+            </header>
+
+            <aside class="app-sidebar collapse d-lg-block" id="appSidebar">
+                <div class="sidebar-section-label">منوی اصلی</div>
+                <nav class="sidebar-nav" aria-label="منوی اصلی">
+                    <a class="sidebar-link @(Context.Request.Path == "/" ? "active" : "")" href="/">
+                        <span class="nav-marker" aria-hidden="true"></span>داشبورد
+                    </a>
+                    @if (User.IsInRole("Admin") || User.IsInRole("HR"))
+                    {
+                        <div class="sidebar-section-label">منابع انسانی و عملیات</div>
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Employees") ? "active" : "")" href="/Employees">
+                            <span class="nav-marker" aria-hidden="true"></span>کارمندان
+                        </a>
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Projects") ? "active" : "")" href="/Projects">
+                            <span class="nav-marker" aria-hidden="true"></span>پروژه‌ها
+                        </a>
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Attendance") ? "active" : "")" href="/Attendance">
+                            <span class="nav-marker" aria-hidden="true"></span>حضور و غیاب
+                        </a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Finance"))
+                    {
+                        <div class="sidebar-section-label">امور مالی</div>
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Payroll") ? "active" : "")" href="/Payroll">
+                            <span class="nav-marker" aria-hidden="true"></span>حقوق و دستمزد
+                        </a>
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Invoices") ? "active" : "")" href="/Invoices">
+                            <span class="nav-marker" aria-hidden="true"></span>فاکتورها
+                        </a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("Reports"))
+                    {
+                        <div class="sidebar-section-label">تحلیل و گزارش</div>
+                        <a class="sidebar-link @(Context.Request.Path.StartsWithSegments("/Reports") ? "active" : "")" href="/Reports">
+                            <span class="nav-marker" aria-hidden="true"></span>گزارش‌ها
+                        </a>
+                    }
+                </nav>
+                <div class="sidebar-footer">
+                    <span class="status-indicator" aria-hidden="true"></span>
+                    <span>سامانه مدیریت شرکت</span>
+                </div>
+            </aside>
+
+            <main class="app-main" role="main">
+                @if (TempData["Success"] is string successMessage)
                 {
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
-                            aria-controls="mainNavigation" aria-expanded="false" aria-label="باز و بسته کردن منو">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="mainNavigation">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                            <li class="nav-item">
-                                <a class="nav-link" href="/">داشبورد</a>
-                            </li>
-                            @if (User.IsInRole("Admin") || User.IsInRole("HR"))
-                            {
-                                <li class="nav-item"><a class="nav-link" href="/Employees">کارمندان</a></li>
-                                <li class="nav-item"><a class="nav-link" href="/Projects">پروژه‌ها</a></li>
-                                <li class="nav-item"><a class="nav-link" href="/Attendance">حضور و غیاب</a></li>
-                            }
-                            @if (User.IsInRole("Admin") || User.IsInRole("Finance"))
-                            {
-                                <li class="nav-item"><a class="nav-link" href="/Payroll">حقوق</a></li>
-                                <li class="nav-item"><a class="nav-link" href="/Invoices">فاکتورها</a></li>
-                            }
-                            @if (User.IsInRole("Admin") || User.IsInRole("Reports"))
-                            {
-                                <li class="nav-item"><a class="nav-link" href="/Reports">گزارش‌ها</a></li>
-                            }
-                        </ul>
-                        <div class="d-flex align-items-center gap-3">
-                            <span>@User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value</span>
-                            <form asp-page="/Account/Logout" method="post">
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">خروج</button>
-                            </form>
-                        </div>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @successMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
                     </div>
                 }
+                @if (TempData["Error"] is string errorMessage)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @errorMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+                    </div>
+                }
+                @RenderBody()
+                <footer class="app-footer">سامانه مدیریت شرکت <span>·</span> پرتال داخلی</footer>
+            </main>
+        </div>
+    }
+    else
+    {
+        <main class="auth-shell" role="main">
+            <div class="auth-card">
+                <a class="brand-lockup auth-brand" href="/">
+                    <span class="brand-mark" aria-hidden="true">ش</span>
+                    <span class="brand-copy">
+                        <strong>سامانه شرکت</strong>
+                        <small>مدیریت یکپارچه</small>
+                    </span>
+                </a>
+                @if (TempData["Success"] is string successMessage)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @successMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string errorMessage)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @errorMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
+                    </div>
+                }
+                @RenderBody()
+                <div class="auth-footer">دسترسی امن به خدمات سازمانی</div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        @if (TempData["Success"] is string successMessage)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @successMessage
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
-            </div>
-        }
-        @if (TempData["Error"] is string errorMessage)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @errorMessage
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="بستن"></button>
-            </div>
-        }
-        <main role="main" class="pb-3">
-            @RenderBody()
         </main>
-    </div>
+    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
