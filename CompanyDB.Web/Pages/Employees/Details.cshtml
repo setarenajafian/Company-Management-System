@@ -1,0 +1,76 @@
+@page "{id:int}"
+@model CompanyDB.Web.Pages.Employees.DetailsModel
+@{
+    ViewData["Title"] = "جزئیات کارمند";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>جزئیات کارمند</h1>
+    <a asp-page="Edit" asp-route-id="@Model.Employee!.Id" class="btn btn-outline-primary">ویرایش</a>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">نام</dt><dd class="col-sm-9">@Model.Employee!.FullName</dd>
+    <dt class="col-sm-3">کد ملی</dt><dd class="col-sm-9">@Model.Employee.NationalCode.Trim()</dd>
+    <dt class="col-sm-3">ایمیل</dt><dd class="col-sm-9">@Model.Employee.Email</dd>
+    <dt class="col-sm-3">واحد</dt><dd class="col-sm-9">@Model.Employee.Department.Name</dd>
+    <dt class="col-sm-3">مدیر</dt><dd class="col-sm-9">@(Model.Employee.Manager?.FullName ?? "بدون مدیر")</dd>
+    <dt class="col-sm-3">سمت</dt><dd class="col-sm-9">@Model.Employee.Position</dd>
+    <dt class="col-sm-3">تاریخ استخدام</dt><dd class="col-sm-9">@Model.Employee.HireDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-3">وضعیت</dt><dd class="col-sm-9">@Model.Employee.Status</dd>
+    <dt class="col-sm-3">حقوق</dt><dd class="col-sm-9">@Model.Employee.Salary.ToString("N0")</dd>
+</dl>
+
+<section class="my-5">
+    <h2 class="h4">افزایش حقوق</h2>
+    <form method="post" asp-page-handler="Raise" asp-route-id="@Model.Employee.Id" class="row g-3 align-items-end">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-md-4">
+            <label asp-for="RaisePercent" class="form-label">درصد افزایش</label>
+            <input asp-for="RaisePercent" class="form-control" type="number" min="0.01" max="50" step="0.01" />
+            <span asp-validation-for="RaisePercent" class="text-danger"></span>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">افزایش حقوق</button>
+        </div>
+    </form>
+</section>
+
+<section class="mt-5">
+    <h2 class="h4">سوابق حقوق و وضعیت</h2>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">حقوق پیشین</th>
+                    <th scope="col">حقوق جدید</th>
+                    <th scope="col">وضعیت پیشین</th>
+                    <th scope="col">وضعیت جدید</th>
+                    <th scope="col">ثبت‌کننده</th>
+                    <th scope="col">زمان تغییر</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var audit in Model.AuditEntries)
+                {
+                    <tr>
+                        <td>@audit.OldSalary.ToString("N0")</td>
+                        <td>@audit.NewSalary.ToString("N0")</td>
+                        <td>@audit.OldStatus</td>
+                        <td>@audit.NewStatus</td>
+                        <td>@audit.ChangedBy</td>
+                        <td>@audit.ChangedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    </tr>
+                }
+                @if (Model.AuditEntries.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center">سابقه‌ای ثبت نشده است.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

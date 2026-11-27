@@ -1,0 +1,59 @@
+@model CompanyDB.Web.Pages.Employees.EmployeeFormInput
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="NationalCode" class="form-label">کد ملی</label>
+        <input asp-for="NationalCode" class="form-control" maxlength="10" inputmode="numeric" />
+        <span asp-validation-for="NationalCode" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label">نام</label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label">نام خانوادگی</label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label">ایمیل</label>
+        <input asp-for="Email" class="form-control" type="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="HireDate" class="form-label">تاریخ استخدام</label>
+        <input asp-for="HireDate" class="form-control" type="date" />
+        <span asp-validation-for="HireDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DepartmentId" class="form-label">واحد</label>
+        <select asp-for="DepartmentId" asp-items="@(ViewData["Departments"] as IEnumerable<SelectListItem>)" class="form-select">
+            <option value="">انتخاب واحد</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ManagerId" class="form-label">مدیر مستقیم</label>
+        <select asp-for="ManagerId" asp-items="@(ViewData["Managers"] as IEnumerable<SelectListItem>)" class="form-select">
+            <option value="">بدون مدیر</option>
+        </select>
+        <span asp-validation-for="ManagerId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Position" class="form-label">سمت</label>
+        <input asp-for="Position" class="form-control" />
+        <span asp-validation-for="Position" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Status" class="form-label">وضعیت</label>
+        <select asp-for="Status" class="form-select">
+            <option value="active">فعال</option>
+            <option value="on_leave">مرخصی</option>
+            <option value="terminated">قطع همکاری</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+</div>

@@ -8,6 +8,7 @@ public partial class CompanyDbContext
 {
     public DbSet<DepartmentStat> DepartmentStats => Set<DepartmentStat>();
     public DbSet<UnpaidInvoice> UnpaidInvoices => Set<UnpaidInvoice>();
+    public DbSet<EmployeeDetail> EmployeeDetails => Set<EmployeeDetail>();
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
@@ -25,6 +26,21 @@ public partial class CompanyDbContext
             entity.Property(e => e.AverageSalary).HasColumnName("avg_salary");
             entity.Property(e => e.TotalSalary).HasColumnName("total_salary");
             entity.Property(e => e.Budget).HasColumnName("budget");
+        });
+
+        modelBuilder.Entity<EmployeeDetail>(entity =>
+        {
+            entity.HasNoKey();
+            entity.ToView("v_employee_details", "dbo");
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.FullName).HasColumnName("full_name");
+            entity.Property(e => e.Department).HasColumnName("department");
+            entity.Property(e => e.Position).HasColumnName("position");
+            entity.Property(e => e.ManagerName).HasColumnName("manager_name");
+            entity.Property(e => e.Salary).HasColumnName("salary");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.HireDate).HasColumnName("hire_date").HasColumnType("date");
+            entity.Property(e => e.YearsOfService).HasColumnName("years_of_service");
         });
 
         modelBuilder.Entity<UnpaidInvoice>(entity =>
