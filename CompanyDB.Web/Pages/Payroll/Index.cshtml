@@ -1,0 +1,73 @@
+@page
+@model CompanyDB.Web.Pages.Payroll.IndexModel
+@{
+    ViewData["Title"] = "حقوق و فیش‌ها";
+}
+
+<h1 class="mb-4">حقوق و فیش‌ها</h1>
+
+<form method="post" asp-page-handler="Generate" class="row g-3 align-items-end mb-4">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="col-md-3">
+        <label asp-for="Year" class="form-label">سال</label>
+        <input asp-for="Year" class="form-control" type="number" min="2000" max="2100" />
+        <span asp-validation-for="Year" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Month" class="form-label">ماه</label>
+        <select asp-for="Month" class="form-select">
+            @for (var month = 1; month <= 12; month++)
+            {
+                <option value="@month">@month</option>
+            }
+        </select>
+        <span asp-validation-for="Month" class="text-danger"></span>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">صدور فیش‌ها</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr>
+                <th scope="col">کارمند</th>
+                <th scope="col">واحد</th>
+                <th scope="col">حقوق پایه</th>
+                <th scope="col">ساعات اضافه‌کاری</th>
+                <th scope="col">مبلغ اضافه‌کاری</th>
+                <th scope="col">کسورات</th>
+                <th scope="col">خالص پرداختی</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var payslip in Model.Payslips)
+            {
+                <tr>
+                    <td>@payslip.FullName</td>
+                    <td>@payslip.Department</td>
+                    <td>@payslip.BaseSalary.ToString("N0")</td>
+                    <td>@payslip.OvertimeHours.ToString("N2")</td>
+                    <td>@payslip.OvertimePay.ToString("N0")</td>
+                    <td>@payslip.Deductions.ToString("N0")</td>
+                    <td>@payslip.Net.ToString("N0")</td>
+                </tr>
+            }
+            @if (Model.Payslips.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center">برای این ماه فیشی صادر نشده است.</td></tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="table-light fw-bold">
+                <td colspan="2">مجموع</td>
+                <td>@Model.TotalBaseSalary.ToString("N0")</td>
+                <td>@Model.TotalOvertimeHours.ToString("N2")</td>
+                <td>@Model.TotalOvertimePay.ToString("N0")</td>
+                <td>@Model.TotalDeductions.ToString("N0")</td>
+                <td>@Model.TotalNet.ToString("N0")</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

@@ -1,0 +1,79 @@
+@page
+@model CompanyDB.Web.Pages.Invoices.IndexModel
+@{
+    ViewData["Title"] = "فاکتورها";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>فاکتورها</h1>
+    <a asp-page="Create" class="btn btn-primary">فاکتور جدید</a>
+</div>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-4">
+        <label asp-for="StatusFilter" class="form-label">وضعیت</label>
+        <select asp-for="StatusFilter" class="form-select">
+            <option value="">همه وضعیت‌ها</option>
+            @foreach (var status in Model.Statuses)
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">اعمال فیلتر</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr>
+                <th scope="col">شماره فاکتور</th>
+                <th scope="col">مشتری</th>
+                <th scope="col">پروژه</th>
+                <th scope="col">تاریخ صدور</th>
+                <th scope="col">سررسید</th>
+                <th scope="col">مبلغ</th>
+                <th scope="col">مالیات</th>
+                <th scope="col">مبلغ کل</th>
+                <th scope="col">وضعیت</th>
+                <th scope="col">تاریخ پرداخت</th>
+                <th scope="col">عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var invoice in Model.Invoices)
+            {
+                <tr>
+                    <td>@invoice.InvoiceNumber</td>
+                    <td>@invoice.Client.CompanyName</td>
+                    <td>@(invoice.Project?.Name ?? "-")</td>
+                    <td>@invoice.IssueDate.ToString("yyyy-MM-dd")</td>
+                    <td>@invoice.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td>@invoice.Amount.ToString("N0")</td>
+                    <td>@invoice.TaxRate.ToString("N2")٪</td>
+                    <td>@invoice.Total.ToString("N0")</td>
+                    <td>@invoice.Status</td>
+                    <td>@(invoice.PaidAt?.ToString("yyyy-MM-dd") ?? "-")</td>
+                    <td class="text-nowrap">
+                        <a asp-page="EditAmount" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-secondary">ویرایش مبلغ</a>
+                        @if (invoice.Status is "sent" or "overdue")
+                        {
+                            <form method="post" asp-page-handler="Pay" asp-route-id="@invoice.Id" class="mt-2">
+                                <input type="hidden" asp-for="StatusFilter" />
+                                <label asp-for="PaidAt" class="form-label small">تاریخ پرداخت (اختیاری)</label>
+                                <input asp-for="PaidAt" class="form-control form-control-sm mb-1" type="date" />
+                                <button type="submit" class="btn btn-sm btn-success">ثبت پرداخت</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Invoices.Count == 0)
+            {
+                <tr><td colspan="11" class="text-center">فاکتوری یافت نشد.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

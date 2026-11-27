@@ -1,0 +1,56 @@
+@model CompanyDB.Web.Pages.Invoices.InvoiceFormInput
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="ClientId" class="form-label">مشتری</label>
+        <select asp-for="ClientId" asp-items="@(ViewData["Clients"] as IEnumerable<SelectListItem>)" class="form-select">
+            <option value="">انتخاب مشتری</option>
+        </select>
+        <span asp-validation-for="ClientId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ProjectId" class="form-label">پروژه (اختیاری)</label>
+        <select asp-for="ProjectId" asp-items="@(ViewData["Projects"] as IEnumerable<SelectListItem>)" class="form-select">
+            <option value="">بدون پروژه</option>
+        </select>
+        <span asp-validation-for="ProjectId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="InvoiceNumber" class="form-label">شماره فاکتور</label>
+        <input asp-for="InvoiceNumber" class="form-control" />
+        <span asp-validation-for="InvoiceNumber" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="IssueDate" class="form-label">تاریخ صدور</label>
+        <input asp-for="IssueDate" class="form-control" type="date" />
+        <span asp-validation-for="IssueDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DueDate" class="form-label">تاریخ سررسید</label>
+        <input asp-for="DueDate" class="form-control" type="date" />
+        <span asp-validation-for="DueDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Amount" class="form-label">مبلغ</label>
+        <input asp-for="Amount" class="form-control" type="number" min="1" step="1" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="TaxRate" class="form-label">نرخ مالیات (درصد)</label>
+        <input asp-for="TaxRate" class="form-control" type="number" min="0" max="100" step="0.01" />
+        <span asp-validation-for="TaxRate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Status" class="form-label">وضعیت</label>
+        <select asp-for="Status" class="form-select">
+            <option value="draft">پیش‌نویس</option>
+            <option value="sent">ارسال‌شده</option>
+            <option value="overdue">سررسیدگذشته</option>
+            <option value="paid">پرداخت‌شده</option>
+            <option value="cancelled">لغوشده</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+</div>

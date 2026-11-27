@@ -10,6 +10,7 @@ public partial class CompanyDbContext
     public DbSet<UnpaidInvoice> UnpaidInvoices => Set<UnpaidInvoice>();
     public DbSet<EmployeeDetail> EmployeeDetails => Set<EmployeeDetail>();
     public DbSet<MonthlyAttendance> MonthlyAttendance => Set<MonthlyAttendance>();
+    public DbSet<Payslip> Payslips => Set<Payslip>();
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
@@ -56,6 +57,22 @@ public partial class CompanyDbContext
             entity.Property(e => e.AbsentDays).HasColumnName("absent_days");
             entity.Property(e => e.LeaveDays).HasColumnName("leave_days");
             entity.Property(e => e.TotalHours).HasColumnName("total_hours");
+        });
+
+        modelBuilder.Entity<Payslip>(entity =>
+        {
+            entity.HasNoKey();
+            entity.ToView("v_payslip", "dbo");
+            entity.Property(e => e.PayslipId).HasColumnName("payslip_id");
+            entity.Property(e => e.FullName).HasColumnName("full_name");
+            entity.Property(e => e.Department).HasColumnName("department");
+            entity.Property(e => e.PayYear).HasColumnName("pay_year");
+            entity.Property(e => e.PayMonth).HasColumnName("pay_month");
+            entity.Property(e => e.BaseSalary).HasColumnName("base_salary");
+            entity.Property(e => e.OvertimeHours).HasColumnName("overtime_hours");
+            entity.Property(e => e.OvertimePay).HasColumnName("overtime_pay");
+            entity.Property(e => e.Deductions).HasColumnName("deductions");
+            entity.Property(e => e.Net).HasColumnName("net");
         });
 
         modelBuilder.Entity<UnpaidInvoice>(entity =>

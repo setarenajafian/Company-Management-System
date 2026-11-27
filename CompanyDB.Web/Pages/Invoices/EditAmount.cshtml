@@ -1,0 +1,27 @@
+@page "{id:int}"
+@model CompanyDB.Web.Pages.Invoices.EditAmountModel
+@{
+    ViewData["Title"] = "ویرایش مبلغ فاکتور";
+}
+
+<h1 class="mb-4">ویرایش مبلغ فاکتور</h1>
+<p>فاکتور: <strong>@Model.InvoiceNumber</strong> - وضعیت: <strong>@Model.Status</strong></p>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div class="mb-3">
+        <label asp-for="Amount" class="form-label">مبلغ</label>
+        <input asp-for="Amount" class="form-control" type="number" min="1" step="1" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="TaxRate" class="form-label">نرخ مالیات (درصد)</label>
+        <input asp-for="TaxRate" class="form-control" type="number" min="0" max="100" step="0.01" />
+        <span asp-validation-for="TaxRate" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">ذخیره</button>
+    <a asp-page="Index" class="btn btn-outline-secondary">بازگشت</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
