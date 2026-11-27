@@ -1,0 +1,103 @@
+@page
+@model CompanyDB.Web.Pages.Attendance.IndexModel
+@{
+    ViewData["Title"] = "حضور و غیاب";
+}
+
+<h1 class="mb-4">حضور و غیاب</h1>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-3">
+        <label asp-for="Year" class="form-label">سال میلادی</label>
+        <input asp-for="Year" class="form-control" type="number" min="2000" max="2100" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Month" class="form-label">ماه</label>
+        <select asp-for="Month" class="form-select">
+            @for (var month = 1; month <= 12; month++)
+            {
+                <option value="@month">@month</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">نمایش</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr>
+                <th scope="col">کارمند</th>
+                <th scope="col">روزهای حضور</th>
+                <th scope="col">روزهای غیبت</th>
+                <th scope="col">روزهای مرخصی</th>
+                <th scope="col">مجموع ساعات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in Model.MonthlyRecords)
+            {
+                <tr>
+                    <td>@record.FullName</td>
+                    <td>@record.PresentDays</td>
+                    <td>@record.AbsentDays</td>
+                    <td>@record.LeaveDays</td>
+                    <td>@record.TotalHours.ToString("N2")</td>
+                </tr>
+            }
+            @if (Model.MonthlyRecords.Count == 0)
+            {
+                <tr><td colspan="5" class="text-center">برای این ماه رکوردی وجود ندارد.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<section class="mt-5">
+    <h2 class="h4">ثبت رکورد حضور و غیاب</h2>
+    <form method="post" class="row g-3">
+        <input type="hidden" asp-for="Year" />
+        <input type="hidden" asp-for="Month" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-md-6">
+            <label asp-for="EmployeeId" class="form-label">کارمند</label>
+            <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+                <option value="">انتخاب کارمند</option>
+            </select>
+            <span asp-validation-for="EmployeeId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="WorkDate" class="form-label">تاریخ</label>
+            <input asp-for="WorkDate" class="form-control" type="date" />
+            <span asp-validation-for="WorkDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label">وضعیت</label>
+            <select asp-for="Status" class="form-select">
+                <option value="present">حاضر</option>
+                <option value="absent">غایب</option>
+                <option value="leave">مرخصی</option>
+            </select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CheckIn" class="form-label">ساعت ورود (برای حضور الزامی)</label>
+            <input asp-for="CheckIn" class="form-control" type="time" step="1" />
+            <span asp-validation-for="CheckIn" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CheckOut" class="form-label">ساعت خروج</label>
+            <input asp-for="CheckOut" class="form-control" type="time" step="1" />
+            <span asp-validation-for="CheckOut" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">ثبت رکورد</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
