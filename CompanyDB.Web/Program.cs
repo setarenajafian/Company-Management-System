@@ -4,13 +4,24 @@ using CompanyDB.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddDbContext<CompanyDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("CompanyDb")));
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Account/Login");
+    options.Conventions.AuthorizeFolder("/Employees", "EmployeeAccess");
+    options.Conventions.AuthorizeFolder("/Projects", "EmployeeAccess");
+    options.Conventions.AuthorizeFolder("/Attendance", "EmployeeAccess");
+    options.Conventions.AuthorizeFolder("/Payroll", "FinanceAccess");
+    options.Conventions.AuthorizeFolder("/Invoices", "FinanceAccess");
+    options.Conventions.AuthorizeFolder("/Reports", "ReportAccess");
+});
 builder.Services.AddScoped<ProcedureService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services
@@ -20,7 +31,12 @@ builder.Services
         options.LoginPath = "/Account/Login";
         options.AccessDeniedPath = "/Account/Denied";
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("EmployeeAccess", policy => policy.RequireRole("Admin", "HR"));
+    options.AddPolicy("FinanceAccess", policy => policy.RequireRole("Admin", "Finance"));
+    options.AddPolicy("ReportAccess", policy => policy.RequireRole("Admin", "Reports"));
+});
 
 var persianCulture = new CultureInfo("fa-IR");
 persianCulture.DateTimeFormat.Calendar = new GregorianCalendar();
