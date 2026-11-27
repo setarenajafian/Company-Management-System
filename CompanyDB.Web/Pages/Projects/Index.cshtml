@@ -1,0 +1,106 @@
+@page
+@model CompanyDB.Web.Pages.Projects.IndexModel
+@{
+    ViewData["Title"] = "پروژه‌ها";
+}
+
+<h1 class="mb-4">پروژه‌ها</h1>
+<div class="table-responsive">
+    <table class="table table-bordered align-middle">
+        <thead>
+            <tr>
+                <th scope="col">نام پروژه</th>
+                <th scope="col">مشتری</th>
+                <th scope="col">واحد</th>
+                <th scope="col">وضعیت</th>
+                <th scope="col">بودجه</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var project in Model.Projects)
+            {
+                <tr>
+                    <td>@project.Name</td>
+                    <td>@project.Client.CompanyName</td>
+                    <td>@project.Department.Name</td>
+                    <td>@project.Status</td>
+                    <td>@project.Budget.ToString("N0")</td>
+                </tr>
+                <tr class="table-light">
+                    <td colspan="5">
+                        <strong>اعضای تیم</strong>
+                        @if (project.Assignments.Count == 0)
+                        {
+                            <span class="text-muted me-2">عضوی تخصیص نیافته است.</span>
+                        }
+                        else
+                        {
+                            <ul class="mb-0 mt-2">
+                                @foreach (var assignment in project.Assignments.OrderBy(item => item.Employee.FullName))
+                                {
+                                    <li>@assignment.Employee.FullName - @assignment.Role - @assignment.HoursPerWeek ساعت در هفته</li>
+                                }
+                            </ul>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<section class="mt-5">
+    <h2 class="h4">تخصیص کارمند</h2>
+    <form method="post" asp-page-handler="Assign" class="row g-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-md-6">
+            <label asp-for="AssignmentProjectId" class="form-label">پروژه</label>
+            <select asp-for="AssignmentProjectId" asp-items="Model.AvailableProjects" class="form-select">
+                <option value="">انتخاب پروژه</option>
+            </select>
+            <span asp-validation-for="AssignmentProjectId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AssignmentEmployeeId" class="form-label">کارمند</label>
+            <select asp-for="AssignmentEmployeeId" asp-items="Model.AvailableEmployees" class="form-select" id="employeeSelect">
+                <option value="">انتخاب کارمند</option>
+            </select>
+            <span asp-validation-for="AssignmentEmployeeId" class="text-danger"></span>
+            <small id="weeklyHours" class="form-text text-muted" aria-live="polite"></small>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AssignmentRole" class="form-label">نقش در پروژه</label>
+            <input asp-for="AssignmentRole" class="form-control" />
+            <span asp-validation-for="AssignmentRole" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AssignmentHours" class="form-label">ساعت در هفته (۱ تا ۴۰)</label>
+            <input asp-for="AssignmentHours" class="form-control" type="number" min="1" max="40" />
+            <span asp-validation-for="AssignmentHours" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">تخصیص کارمند</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const employeeSelect = document.getElementById("employeeSelect");
+        const weeklyHours = document.getElementById("weeklyHours");
+        employeeSelect.addEventListener("change", async () => {
+            weeklyHours.textContent = "";
+            if (!employeeSelect.value) return;
+            weeklyHours.textContent = "در حال دریافت ساعت کاری...";
+            try {
+                const response = await fetch(`?handler=WeeklyHours&employeeId=${encodeURIComponent(employeeSelect.value)}`);
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error);
+                weeklyHours.textContent = `ساعت کاری فعلی: ${result.weeklyHours} ساعت در هفته`;
+            } catch (error) {
+                weeklyHours.textContent = error.message || "خطا در دریافت ساعت کاری.";
+            }
+        });
+    </script>
+}
