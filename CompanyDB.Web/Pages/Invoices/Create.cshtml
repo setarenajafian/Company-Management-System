@@ -1,0 +1,16 @@
+@page
+@model CompanyDB.Web.Pages.Invoices.CreateModel
+@{
+    ViewData["Title"] = "فاکتور جدید";
+}
+
+<h1 class="mb-4">فاکتور جدید</h1>
+<form method="post">
+    <partial name="_InvoiceForm" for="Input" />
+    <button type="submit" class="btn btn-primary">ثبت فاکتور</button>
+    <a asp-page="Index" class="btn btn-outline-secondary">بازگشت</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
