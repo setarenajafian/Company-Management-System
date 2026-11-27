@@ -1,7 +1,35 @@
+using System.Globalization;
+using CompanyDB.Web.Data;
+using CompanyDB.Web.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddDbContext<CompanyDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("CompanyDb")));
 builder.Services.AddRazorPages();
+builder.Services.AddScoped<ProcedureService>();
+builder.Services.AddScoped<ReportService>();
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/Denied";
+    });
+builder.Services.AddAuthorization();
+
+var persianCulture = new CultureInfo("fa-IR");
+persianCulture.DateTimeFormat.Calendar = new GregorianCalendar();
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(persianCulture),
+    SupportedCultures = [persianCulture],
+    SupportedUICultures = [persianCulture]
+};
 
 var app = builder.Build();
 
@@ -15,8 +43,11 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRequestLocalization(localizationOptions);
+
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
