@@ -1,0 +1,69 @@
+@page
+@model CompanyDB.Web.Pages.Reports.IndexModel
+@{
+    ViewData["Title"] = "گزارش‌ها";
+}
+
+<h1 class="mb-4">گزارش‌ها</h1>
+
+<form method="post" class="row g-3 align-items-end mb-4">
+    <div class="col-md-8">
+        <label asp-for="SelectedReportId" class="form-label">انتخاب گزارش</label>
+        <select asp-for="SelectedReportId" class="form-select">
+            <option value="">یک گزارش انتخاب کنید</option>
+            @foreach (var report in Model.Reports)
+            {
+                <option value="@report.Id">@report.Id - @report.Title</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-auto">
+        <button type="submit" class="btn btn-primary">اجرای گزارش</button>
+    </div>
+</form>
+
+@if (Model.Result is not null)
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle">
+            <thead>
+                <tr>
+                    @foreach (System.Data.DataColumn column in Model.Result.Columns)
+                    {
+                        <th scope="col">@column.ColumnName</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (System.Data.DataRow row in Model.Result.Rows)
+                {
+                    <tr>
+                        @foreach (System.Data.DataColumn column in Model.Result.Columns)
+                        {
+                            <td>
+                                @if (row[column] is not DBNull)
+                                {
+                                    @row[column]
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (Model.Result.Rows.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@Math.Max(Model.Result.Columns.Count, 1)" class="text-center">نتیجه‌ای یافت نشد.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.ResultSql is not null)
+{
+    <details class="mt-4">
+        <summary class="mb-2">نمایش دستور SQL</summary>
+        <pre dir="ltr" class="border rounded p-3 bg-light text-start text-wrap"><code>@Model.ResultSql</code></pre>
+    </details>
+}
