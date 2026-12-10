@@ -1,6 +1,6 @@
-# CompanyDB
+# Company-Management-System
 
-CompanyDB is a web-based company database management system built with ASP.NET Core Razor Pages and SQL Server. It provides a centralized interface for managing employees, departments, projects, attendance, payroll, invoices, reports, and role-based access.
+Company-Management-System is a web-based company database management system built with ASP.NET Core Razor Pages and SQL Server. It provides a centralized interface for managing employees, departments, projects, attendance, payroll, invoices, reports, and role-based access.
 
 ## Features
 
